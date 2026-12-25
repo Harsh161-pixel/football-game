@@ -1,7 +1,7 @@
 class_name Ball
 extends AnimatableBody2D
 
-const BOUNCINESS := 0.8
+const BOUNCINESS := 1.0
 
 enum State {CARRIED, FREEFORM, SHOT}
 
