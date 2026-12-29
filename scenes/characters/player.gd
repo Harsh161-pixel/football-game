@@ -11,6 +11,7 @@ const CONTROL_SCHEME_MAP : Dictionary = {
 }
 const COUNTRIES := ["DEFAULT", "FRANCE", "ARGENTINA", "BRAZIL", "ENGLAND", "GERMANY", "ITALY", "SPAIN", "USA"]
 const GRAVITY := 8.0
+const WALK_ANIM_THRESHOLD := 0.6
 
 enum ControlScheme {CPU, P1, P2}
 enum Role {GOALIE, DEFENSE, MIDFIELD, OFFENSE}
@@ -92,10 +93,13 @@ func switch_state(state: State, state_data: PlayerStateData = PlayerStateData.ne
 
 
 func set_movement_animation() -> void:
-	if velocity.length() > 0:
-		animation_player.play("run")
-	else:
+	var vel_length := velocity.length()
+	if vel_length < 1:
 		animation_player.play("idle")
+	elif vel_length < speed * WALK_ANIM_THRESHOLD:
+		animation_player.play("walk")
+	else:
+		animation_player.play("run")
 
 func process_gravity(delta: float) -> void:
 	if height > 0:
@@ -125,6 +129,10 @@ func has_ball() -> bool:
 
 func set_control_texture() -> void:
 	control_sprite.texture = CONTROL_SCHEME_MAP[control_scheme] 
+
+func is_facing_target_goal() -> bool:
+	var direction_to_target_goal = position.direction_to(target_goal.position)
+	return heading.dot(direction_to_target_goal) > 0
 
 func on_animation_complete() -> void:
 	if current_state != null:
