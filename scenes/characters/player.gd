@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody2D
 
+signal swap_requested(player: Player)
 
 const BALL_CONTROL_HEIGHT_MAX = 10.0
 const CONTROL_SCHEME_MAP : Dictionary = {
@@ -56,7 +57,7 @@ func _ready() -> void:
 	switch_state(State.MOVING)
 	set_shader_properties()
 	permanent_damage_emitter_area.monitoring = role == Role.GOALIE 
-	goalie_hands_collider.disabled = role == Role.GOALIE
+	goalie_hands_collider.disabled = role != Role.GOALIE
 	tackle_damage_emitter_area.body_entered.connect(on_tackle_player.bind())
 	permanent_damage_emitter_area.body_entered.connect(on_tackle_player.bind())
 	spawn_position = position
@@ -88,7 +89,7 @@ func initialize(context_position: Vector2, context_ball: Ball, context_own_goal:
 
 func setup_ai_behavior() -> void:
 	current_ai_behavior = ai_behavior_factory.get_ai_behavior(role)
-	current_ai_behavior.setup(self, ball, opponent_detection_area)
+	current_ai_behavior.setup(self, ball, opponent_detection_area, teammate_detection_area)
 	current_ai_behavior.name = "AI behavior"
 	add_child(current_ai_behavior)
 
@@ -147,6 +148,10 @@ func has_ball() -> bool:
 
 func set_control_texture() -> void:
 	control_sprite.texture = CONTROL_SCHEME_MAP[control_scheme] 
+
+func get_pass_request(player: Player) -> void:
+	if ball.carrier != null and current_state != null and current_state.can_pass():
+		switch_state(Player.State.PASSING, PlayerStateData.build().set_pass_target(player))
 
 func is_facing_target_goal() -> bool:
 	var direction_to_target_goal = position.direction_to(target_goal.position)
